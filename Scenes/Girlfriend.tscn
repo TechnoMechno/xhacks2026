@@ -41,6 +41,7 @@ voice_id = "01955d76-ed5b-7426-8748-4b0e5aea1974"
 
 [sub_resource type="Resource" id="Resource_w8o5i"]
 script = ExtResource("6_rsfka")
+tts_enabled = true
 tts = SubResource("Resource_m4t7l")
 
 [node name="Girlfriend" type="CharacterBody2D" unique_id=586313670 groups=["girlfriend"]]

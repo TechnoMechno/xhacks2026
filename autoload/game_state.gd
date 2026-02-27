@@ -17,7 +17,7 @@ const MOOD_DELTA = {
 }
 
 # Constants for thresholds
-const MOOD_WIN_THRESHOLD = 80
+const MOOD_WIN_THRESHOLD = 100
 const MOOD_LOSE_THRESHOLD = 0
 
 # Mood ranges from 0 (very angry) to 100 (happy)
@@ -42,15 +42,47 @@ enum State {
 
 var current_state: State = State.MENU
 
+# --- Timer ---
+var elapsed_time: float = 0.0
+var is_timer_running: bool = false
+
 # Signals
 signal mood_changed(new_mood: int)
 signal game_won
 signal game_lost
 signal flag_changed(flag_name: String, value: bool)
 signal state_changed(new_state: State)
+signal timer_updated(time: float)
 
 func _ready() -> void:
 	pass
+
+func _process(delta: float) -> void:
+	if is_timer_running:
+		elapsed_time += delta
+		timer_updated.emit(elapsed_time)
+
+func start_timer() -> void:
+	elapsed_time = 0.0
+	is_timer_running = true
+	print("[GameState] Timer started")
+
+func stop_timer() -> void:
+	is_timer_running = false
+	print("[GameState] Timer stopped at %.2f seconds" % elapsed_time)
+
+func get_formatted_time() -> String:
+	var total_seconds = int(elapsed_time)
+	var minutes = total_seconds / 60
+	var seconds = total_seconds % 60
+	return "%02d:%02d" % [minutes, seconds]
+
+func get_detailed_time() -> String:
+	var total_seconds = int(elapsed_time)
+	var minutes = total_seconds / 60
+	var seconds = total_seconds % 60
+	var ms = int(fmod(elapsed_time, 1.0) * 100)
+	return "%02d:%02d.%02d" % [minutes, seconds, ms]
 
 func start_game() -> void:
 	# Called when start button is pressed

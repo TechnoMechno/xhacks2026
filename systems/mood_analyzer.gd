@@ -7,11 +7,17 @@ class_name MoodAnalyzer
 signal mood_analyzed(mood_data: Dictionary)
 signal analysis_failed(error: String)
 
+# Proxy server URL (hides API key server-side)
+# For development: set OPENAI_API_KEY env var to call OpenAI directly
+# For production: deploy the server/ folder to Vercel and set this URL
 const OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"
 
-# Set your OpenAI API key here or via environment variable
-@export var api_key: String = ""
+@export var proxy_url: String = ""  # e.g., "https://your-app.vercel.app/api/mood"
+@export var game_token: String = ""  # Optional: must match GAME_SECRET_TOKEN on server
+@export var api_key: String = ""  # Only used in dev mode (direct OpenAI, NOT shipped)
 @export var model: String = "gpt-3.5-turbo"
+
+var _use_proxy: bool = false
 
 var http_request: HTTPRequest
 
@@ -158,28 +164,32 @@ Output: {"mood": "Furious", "score": 32, "interaction_type": "antagonistic", "po
 Now analyze the following player message:"""
 
 func _ready() -> void:
-	# Load environment variables from .env file
+	# Load config files
 	_load_env_file()
+	_load_proxy_config()
 	
 	# Create HTTPRequest node
 	http_request = HTTPRequest.new()
 	add_child(http_request)
 	http_request.request_completed.connect(_on_request_completed)
 	
-	# Try to get API key from environment if not set
-	if api_key.is_empty():
-		api_key = OS.get_environment("OPENAI_API_KEY")
-	
-	# Debug logging
-	print("\n[MoodAnalyzer] 🔑 API Key Status:")
-	if api_key.is_empty():
-		print("[MoodAnalyzer] ❌ NO API KEY FOUND!")
-		print("[MoodAnalyzer] Tried environment variable: OPENAI_API_KEY")
-		print("[MoodAnalyzer] Solution 1: Set api_key property in Godot Inspector")
-		print("[MoodAnalyzer] Solution 2: Restart Godot after setting environment variable")
+	# Determine mode: Proxy (production) or Direct (development)
+	if not proxy_url.is_empty():
+		_use_proxy = true
+		print("\n[MoodAnalyzer] 🌐 PROXY MODE - API key is safely on server")
+		print("[MoodAnalyzer] Proxy URL: ", proxy_url)
 	else:
-		var masked_key = api_key.substr(0, 7) + "..." + api_key.substr(api_key.length() - 4)
-		print("[MoodAnalyzer] ✅ API Key loaded: ", masked_key)
+		# Fallback to direct mode for development only
+		if api_key.is_empty():
+			api_key = OS.get_environment("OPENAI_API_KEY")
+		
+		print("\n[MoodAnalyzer] 🔑 DIRECT MODE (development only)")
+		if api_key.is_empty():
+			print("[MoodAnalyzer] ❌ NO API KEY FOUND!")
+			print("[MoodAnalyzer] Set proxy_url for production, or OPENAI_API_KEY for dev")
+		else:
+			var masked_key = api_key.substr(0, 7) + "..." + api_key.substr(api_key.length() - 4)
+			print("[MoodAnalyzer] ✅ API Key loaded: ", masked_key)
 		print("[MoodAnalyzer] Using model: ", model)
 
 func _check_winning_sentence(normalized_input: String) -> bool:
@@ -217,9 +227,9 @@ func _check_winning_sentence(normalized_input: String) -> bool:
 	return false
 
 func analyze_dialogue(girlfriend_output: String, current_score: int = 50, previous_interactions: Array = [], current_mood: String = "Furious") -> void:
-	if api_key.is_empty():
-		push_error("[MoodAnalyzer] No API key set!")
-		analysis_failed.emit("No API key configured")
+	if not _use_proxy and api_key.is_empty():
+		push_error("[MoodAnalyzer] No API key or proxy URL set!")
+		analysis_failed.emit("No API key or proxy configured")
 		return
 	
 	print("\n" + "=".repeat(60))
@@ -268,14 +278,26 @@ func analyze_dialogue(girlfriend_output: String, current_score: int = 50, previo
 		"max_tokens": 100
 	}
 	
-	var headers = [
-		"Content-Type: application/json",
-		"Authorization: Bearer " + api_key
-	]
+	var url: String
+	var headers: Array
+	
+	if _use_proxy:
+		# PRODUCTION: Call our proxy (API key stays on server)
+		url = proxy_url
+		headers = ["Content-Type: application/json"]
+		if not game_token.is_empty():
+			headers.append("X-Game-Token: " + game_token)
+	else:
+		# DEVELOPMENT ONLY: Call OpenAI directly
+		url = OPENAI_API_URL
+		headers = [
+			"Content-Type: application/json",
+			"Authorization: Bearer " + api_key
+		]
 	
 	var json_body = JSON.stringify(request_body)
 	
-	var error = http_request.request(OPENAI_API_URL, headers, HTTPClient.METHOD_POST, json_body)
+	var error = http_request.request(url, headers, HTTPClient.METHOD_POST, json_body)
 	if error != OK:
 		push_error("[MoodAnalyzer] HTTP Request failed: ", error)
 		analysis_failed.emit("HTTP request failed")
@@ -357,3 +379,32 @@ func _load_env_file() -> void:
 			print("[MoodAnalyzer] ⚠️ Could not open .env file")
 	else:
 		print("[MoodAnalyzer] ℹ️ No .env file found at ", env_path)
+
+## Load proxy configuration from proxy_config.cfg
+## This file ships WITH the game and tells it where the proxy is
+func _load_proxy_config() -> void:
+	# Try user:// first (allows players/devs to override), then res://
+	var config_paths = ["user://proxy_config.cfg", "res://proxy_config.cfg"]
+	for config_path in config_paths:
+		if FileAccess.file_exists(config_path):
+			var file = FileAccess.open(config_path, FileAccess.READ)
+			if file:
+				print("[MoodAnalyzer] Loading proxy config from: ", config_path)
+				while not file.eof_reached():
+					var line = file.get_line().strip_edges()
+					if line.is_empty() or line.begins_with("#"):
+						continue
+					if "=" in line:
+						var parts = line.split("=", true, 1)
+						if parts.size() == 2:
+							var key = parts[0].strip_edges()
+							var value = parts[1].strip_edges()
+							if key == "proxy_url" and proxy_url.is_empty():
+								proxy_url = value
+								print("[MoodAnalyzer] Proxy URL: ", value)
+							elif key == "game_token" and game_token.is_empty():
+								game_token = value
+								print("[MoodAnalyzer] Game token loaded")
+				file.close()
+				return  # Use first config found
+	print("[MoodAnalyzer] ℹ️ No proxy_config.cfg found (using direct mode)")

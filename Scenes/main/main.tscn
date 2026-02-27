@@ -9,7 +9,7 @@
 [ext_resource type="AudioStream" uid="uid://c1cuarqsinl7s" path="res://sound/funny.mp3" id="7_b3x3g"]
 
 [node name="Main" type="Node2D" unique_id=1515818718]
-position = Vector2(-2, 80)
+position = Vector2(-7, 80)
 script = ExtResource("4_main")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=438919561]
@@ -20,7 +20,7 @@ position = Vector2(542, 538)
 scale = Vector2(3, 3)
 
 [node name="girlfriend" parent="." unique_id=888624562 instance=ExtResource("3_4etoo")]
-position = Vector2(667, 558)
+position = Vector2(667, 565)
 scale = Vector2(3, 3)
 
 [node name="player" parent="." unique_id=471510802 instance=ExtResource("2_w1fgp")]
@@ -32,7 +32,6 @@ offset = Vector2(-20, 0)
 transform = Transform2D(1, 0, 0, 1, -20, 0)
 
 [node name="DialogueUI" parent="." unique_id=1612425878 instance=ExtResource("5_dialogue")]
-visible = false
 offset = Vector2(0, 175)
 transform = Transform2D(1, 0, 0, 1, 0, 175)
 
@@ -43,9 +42,9 @@ autoplay = true
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1435594743]
 z_index = -10
-offset_left = -228.0
-offset_top = -90.0
-offset_right = -188.0
-offset_bottom = -50.0
+offset_left = -172.0
+offset_top = -86.0
+offset_right = -132.0
+offset_bottom = -46.0
 scale = Vector2(52.55562, 33.670876)
 color = Color(0, 0, 0, 1)
