@@ -53,6 +53,16 @@ text = "Start Game"
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
+[node name="LeaderboardButton" type="Button" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Leaderboard"
+
+[node name="Spacer3" type="Control" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
 [node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=2111995881]
 custom_minimum_size = Vector2(200, 50)
 layout_mode = 2

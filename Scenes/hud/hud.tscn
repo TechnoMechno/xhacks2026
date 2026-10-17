@@ -4,9 +4,16 @@
 [ext_resource type="PackedScene" uid="uid://cdhf3x48ikbaa" path="res://Scenes/ui/dialogue.tscn" id="2_hjv8g"]
 [ext_resource type="PackedScene" uid="uid://d4blvgc14pb0g" path="res://Scenes/ui/phone.tscn" id="3_jhx1v"]
 [ext_resource type="PackedScene" uid="uid://crx0l1kaj3djq" path="res://Scenes/ui/end_screen.tscn" id="4_p5e08"]
+[ext_resource type="PackedScene" path="res://Scenes/ui/timer_display.tscn" id="5_timer"]
 
 [node name="HUD" type="CanvasLayer" unique_id=1158725660]
 layer = 10
+
+[node name="TimerDisplay" parent="." unique_id=2121481877 instance=ExtResource("5_timer")]
+offset_left = 31.0
+offset_top = 7.0
+offset_right = 215.0
+offset_bottom = 47.0
 
 [node name="MoodBar" parent="." unique_id=1201159374 instance=ExtResource("1_p5wc4")]
 offset_left = 1244.0

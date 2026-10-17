@@ -46,6 +46,10 @@ func _ready() -> void:
 	else:
 		print("[Main] ERROR: dialogue_ui is null!")
 
+	# Start gameplay timer
+	GameState.start_timer()
+	print("[Main] Gameplay timer started")
+
 func _on_girlfriend_interaction() -> void:
 	# Open visual dialogue box only (Enter key)
 	print("[Main] _on_girlfriend_interaction() called")
@@ -56,9 +60,9 @@ func _on_girlfriend_interaction() -> void:
 		print("[Main] ERROR: dialogue_ui is null or missing open_dialogue method!")
 
 func _on_player_message_sent(text: String) -> void:
-	# Forward player message to girlfriend
-	if girlfriend and girlfriend.has_method("receive_player_message"):
-		girlfriend.receive_player_message(text)
+	# dialogue_ui already sends directly to girlfriend via girlfriend_node.receive_player_message()
+	# Do NOT forward again here — double-send causes duplicate LLM calls and cancels TTS
+	pass
 
 func _on_girlfriend_reply(text: String) -> void:
 	# Display girlfriend response in dialogue UI
@@ -81,12 +85,14 @@ func _on_dialogue_closed() -> void:
 		player.set_physics_process(true)
 
 func _on_game_won() -> void:
-	# Stop music before cutscene
+	# Stop timer and music before cutscene
+	GameState.stop_timer()
 	_stop_music()
 	end_screen.show_result(true)
 
 func _on_game_lost() -> void:
-	# Stop music before cutscene
+	# Stop timer and music before cutscene
+	GameState.stop_timer()
 	_stop_music()
 	end_screen.show_result(false)
 

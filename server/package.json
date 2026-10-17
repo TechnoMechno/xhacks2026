@@ -1,0 +1,14 @@
+{
+  "name": "angrygirlfriend-proxy",
+  "version": "1.0.0",
+  "description": "Proxy server for AngryGirlFriend game - hides OpenAI API key",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^39.0.0"
+  }
+}

@@ -62,6 +62,22 @@ func _ready() -> void:
 	if ai_npc and ai_npc.has_signal("chat_received"):
 		ai_npc.chat_received.connect(_on_chat_received)
 	
+	# Connect TTS signals for debugging
+	if ai_npc and ai_npc.has_signal("tts_began"):
+		ai_npc.tts_began.connect(func(): print("[Girlfriend] 🔊 TTS began speaking"))
+	if ai_npc and ai_npc.has_signal("tts_ended"):
+		ai_npc.tts_ended.connect(func(): print("[Girlfriend] 🔇 TTS ended speaking"))
+	if ai_npc and ai_npc.has_signal("chat_failed"):
+		ai_npc.chat_failed.connect(func(body, code): print("[Girlfriend] ❌ Chat API failed: ", body, " code=", code))
+	
+	# Log TTS configuration
+	if ai_npc and "character_config" in ai_npc:
+		var cfg = ai_npc.character_config
+		print("[Girlfriend] TTS enabled: ", cfg.tts_enabled if cfg else "no config")
+		if cfg and cfg.tts:
+			print("[Girlfriend] TTS voice_id: ", cfg.tts.voice_id)
+			print("[Girlfriend] TTS speed: ", cfg.tts.tts_speed)
+	
 	# Connect mood analyzer
 	if mood_analyzer:
 		if mood_analyzer.has_signal("mood_analyzed"):

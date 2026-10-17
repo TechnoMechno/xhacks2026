@@ -23,6 +23,7 @@ driver/enable_input=true
 [autoload]
 
 GameState="*uid://v1y4pxfgsb0o"
+LeaderboardManager="*res://autoload/leaderboard_manager.gd"
 Player2AsyncHelper="*uid://dvrhlfnm041m4"
 Player2ErrorHelper="*uid://dmbaq0aasr5kt"
 Player2APISourceHelper="*uid://c3qd7pyhp8whk"

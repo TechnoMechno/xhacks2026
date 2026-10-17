@@ -22,6 +22,12 @@ Thumbs.db
 # Build outputs
 bin/
 build/
+Builds/
+
+# Server
+server/node_modules/
+server/.env
+server/.vercel/
 
 # API Keys and Secrets (NEVER COMMIT THESE!)
 *apikey*
